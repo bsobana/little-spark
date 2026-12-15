@@ -1,0 +1,50 @@
+<section class="shop-page">
+  <div class="page-hero">
+    <p>THE LITTLE SPARK EDIT</p>
+    <h1>Find your everyday sparkle</h1>
+    <span>Thoughtfully designed earrings for every mood, moment and milestone.</span>
+  </div>
+
+  <div class="shop-layout">
+    <aside class="filters">
+      <h2>Shop by collection</h2>
+      <button *ngFor="let collection of collections" [class.active]="selectedCollection === collection" (click)="selectedCollection = collection; applyFilters()">
+        {{ collection }}
+      </button>
+      <div class="filter-note">
+        <strong>Complimentary shipping</strong>
+        <p>On orders above ₹999</p>
+      </div>
+    </aside>
+
+    <div class="catalogue">
+      <div class="toolbar">
+        <div>
+          <h2>{{ selectedCollection === 'All' ? 'All Earrings' : selectedCollection }}</h2>
+          <p>{{ filteredProducts.length }} beautiful finds</p>
+        </div>
+        <label>
+          Sort by
+          <select [(ngModel)]="sortOption" (change)="applyFilters()">
+            <option value="featured">Featured</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+            <option value="rating">Highest Rated</option>
+          </select>
+        </label>
+      </div>
+      <div class="search-box">
+        <input [(ngModel)]="searchTerm" (input)="applyFilters()" placeholder="Search earrings, colours or materials..." />
+      </div>
+      <div class="loading" *ngIf="loading">Finding your sparkle...</div>
+      <div class="error" *ngIf="error">{{ error }}</div>
+      <div class="product-grid" *ngIf="!loading && !error">
+        <app-product-card *ngFor="let product of filteredProducts" [product]="product"></app-product-card>
+      </div>
+      <div class="empty" *ngIf="!loading && !error && filteredProducts.length === 0">
+        <h3>No earrings found</h3>
+        <p>Try another collection or search term.</p>
+      </div>
+    </div>
+  </div>
+</section>

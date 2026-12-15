@@ -1,0 +1,55 @@
+<section class="detail-page" *ngIf="!loading && product">
+  <div class="breadcrumbs"><a routerLink="/">Home</a> / <a routerLink="/shop">Shop</a> / {{ product.collection }}</div>
+  <div class="detail-grid">
+    <div class="gallery">
+      <div class="thumbs">
+        <button *ngFor="let image of images; let i = index" [class.active]="selectedImage === image" (click)="selectedImage = image">
+          <img [src]="image" [alt]="product.name + ' view ' + (i + 1)" />
+        </button>
+      </div>
+      <div class="main-image"><span>{{ product.badge }}</span><img [src]="selectedImage" [alt]="product.name" /></div>
+    </div>
+
+    <div class="info">
+      <p class="collection">{{ product.collection }}</p>
+      <h1>{{ product.name }}</h1>
+      <div class="rating"><span>★★★★★</span> {{ product.rating }} · {{ product.reviews }} reviews</div>
+      <div class="price">
+        <strong>{{ product.discountPrice | currency:'INR':'₹':'1.0-0' }}</strong>
+        <del>{{ product.price | currency:'INR':'₹':'1.0-0' }}</del>
+        <em>{{ discount }}% off</em>
+      </div>
+      <p class="tax">Inclusive of all taxes</p>
+      <p class="description">{{ product.description }}</p>
+      <div class="specs">
+        <div><small>MATERIAL</small><strong>{{ product.material }}</strong></div>
+        <div><small>COLOUR</small><strong>{{ product.color }}</strong></div>
+      </div>
+      <div class="quantity-row">
+        <span>Quantity</span>
+        <div class="quantity">
+          <button (click)="quantity = quantity > 1 ? quantity - 1 : 1">−</button>
+          <strong>{{ quantity }}</strong>
+          <button (click)="quantity = quantity < product.quantity ? quantity + 1 : quantity">+</button>
+        </div>
+        <small>{{ product.quantity }} pieces available</small>
+      </div>
+      <div class="actions">
+        <button class="add" (click)="addToCart(product)">Add to Bag</button>
+        <button class="buy" (click)="buyNow(product)">Buy Now</button>
+      </div>
+      <div class="delivery">
+        <strong>Delivery & returns</strong>
+        <p>Free delivery above ₹999 · Easy 7-day returns · Secure packaging</p>
+      </div>
+      <div class="assurance"><span>✓ Authentic finish</span><span>✓ Quality checked</span><span>✓ Secure payment</span></div>
+    </div>
+  </div>
+
+  <section class="related">
+    <div class="section-heading"><div><span>YOU MAY ALSO LOVE</span><h2>Related Products</h2></div></div>
+    <div class="product-grid"><app-product-card *ngFor="let item of related" [product]="item"></app-product-card></div>
+  </section>
+</section>
+<div class="loading-page" *ngIf="loading">Preparing your sparkle...</div>
+<div class="error-page" *ngIf="error">{{ error }}</div>

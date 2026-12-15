@@ -1,0 +1,48 @@
+<section class="page-shell checkout-page" *ngIf="!orderId">
+  <div class="page-title"><span>SECURE CHECKOUT</span><h1>Complete your order</h1></div>
+  <div class="checkout-layout" *ngIf="cart.items.length; else empty">
+    <form [formGroup]="form" (ngSubmit)="placeOrder()">
+      <h2>Delivery details</h2>
+      <div class="field full"><label>Full name</label><input formControlName="fullName" placeholder="Your full name" /></div>
+      <div class="field"><label>Email address</label><input formControlName="email" type="email" placeholder="you@example.com" /></div>
+      <div class="field"><label>Phone number</label><input formControlName="phone" placeholder="10-digit mobile number" /></div>
+      <div class="field full"><label>Address</label><textarea formControlName="address" rows="3" placeholder="House number, street, landmark"></textarea></div>
+      <div class="field"><label>City</label><input formControlName="city" /></div>
+      <div class="field"><label>State</label><input formControlName="state" /></div>
+      <div class="field"><label>PIN code</label><input formControlName="pincode" /></div>
+      <p class="form-error" *ngIf="submitted && form.invalid">Please complete all fields with valid information.</p>
+      <h2>Payment</h2>
+      <label class="payment">
+        <input type="radio" name="paymentMethod" value="RAZORPAY" [checked]="paymentMethod === 'RAZORPAY'" (change)="paymentMethod = 'RAZORPAY'" [disabled]="processing" />
+        Pay Online <small>UPI, Credit/Debit Cards, Net Banking and supported Wallets</small>
+      </label>
+      <label class="payment">
+        <input type="radio" name="paymentMethod" value="COD" [checked]="paymentMethod === 'COD'" (change)="paymentMethod = 'COD'" [disabled]="processing" />
+        Cash on Delivery <small>Pay when your sparkle arrives</small>
+      </label>
+      <p class="form-error" *ngIf="error">{{ error }}</p>
+      <button class="place-order" type="submit" [disabled]="processing">
+        {{ processing ? 'Processing...' : (paymentMethod === 'COD' ? 'Place COD Order' : 'Pay Securely') }}
+        · {{ cart.getTotal() | currency:'INR':'₹':'1.0-0' }}
+      </button>
+    </form>
+    <aside class="summary">
+      <h2>Order Summary</h2>
+      <div class="mini-item" *ngFor="let item of cart.items">
+        <img [src]="item.product.imageUrl" [alt]="item.product.name" />
+        <div><strong>{{ item.product.name }}</strong><small>Qty {{ item.quantity }}</small></div>
+        <b>{{ item.product.discountPrice * item.quantity | currency:'INR':'₹':'1.0-0' }}</b>
+      </div>
+      <p><span>Subtotal</span><strong>{{ cart.getSubtotal() | currency:'INR':'₹':'1.0-0' }}</strong></p>
+      <p><span>Delivery</span><strong>{{ cart.getDelivery() ? (cart.getDelivery() | currency:'INR':'₹':'1.0-0') : 'FREE' }}</strong></p>
+      <div><span>Total</span><strong>{{ cart.getTotal() | currency:'INR':'₹':'1.0-0' }}</strong></div>
+    </aside>
+  </div>
+  <ng-template #empty><div class="empty-state"><h2>Your bag is empty</h2><a routerLink="/shop">Continue shopping</a></div></ng-template>
+</section>
+
+<section class="confirmation" *ngIf="orderId">
+  <div class="check">✓</div><span>ORDER CONFIRMED</span><h1>Your sparkle is on its way!</h1>
+  <p>Thank you for shopping with Little Spark. Your order <strong>{{ orderId }}</strong> has been placed successfully.</p>
+  <button (click)="continueShopping()">Continue Shopping</button>
+</section>

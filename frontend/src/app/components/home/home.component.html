@@ -1,0 +1,72 @@
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">MADE FOR YOUR EVERYDAY SPARKLE</span>
+    <h1>Jewellery that feels<br><em>like you.</em></h1>
+    <p>Discover handcrafted earrings made to brighten ordinary days and unforgettable moments.</p>
+    <div class="hero-actions">
+      <button class="primary" (click)="shop()">Shop the collection</button>
+      <button class="text" (click)="shop('Bridal Earrings')">Explore bridal edit →</button>
+    </div>
+    <div class="trust"><span>✦ Hand-finished</span><span>✦ 7-day easy returns</span><span>✦ Secure payments</span></div>
+  </div>
+  <div class="hero-art">
+    <div class="orb"></div>
+    <img src="assets/products/bridal-heritage.jpeg" alt="Little Spark bridal earrings" />
+    <div class="floating-card"><strong>New Season</strong><span>Heritage meets modern</span></div>
+  </div>
+</section>
+
+<section class="category-section section">
+  <div class="section-heading">
+    <div><span>EXPLORE YOUR STYLE</span><h2>Shop by Category</h2></div>
+    <button (click)="shop()">View all earrings →</button>
+  </div>
+  <div class="category-grid">
+    <article *ngFor="let category of collections" (click)="shop(category[0])">
+      <img [src]="'assets/products/' + category[1]" [alt]="category[0]" />
+      <h3>{{ category[0] }}</h3>
+      <span>Explore collection →</span>
+    </article>
+  </div>
+</section>
+
+<section class="offer-strip">
+  <div><span>01</span><strong>Celebrate with sparkle</strong><p>Extra 10% off on festive favourites</p></div>
+  <button (click)="shop()">Shop the offer</button>
+</section>
+
+<section class="section" *ngIf="!loading">
+  <div class="section-heading">
+    <div><span>CUSTOMER FAVOURITES</span><h2>Best Selling Earrings</h2></div>
+    <button (click)="shop()">Shop bestsellers →</button>
+  </div>
+  <div class="product-grid"><app-product-card *ngFor="let product of bestSellers" [product]="product"></app-product-card></div>
+</section>
+
+<section class="story section">
+  <div class="story-image"><img src="assets/products/pearl-hearts.jpeg" alt="Little Spark pearl earrings" /></div>
+  <div class="story-copy">
+    <span>THE LITTLE SPARK STORY</span>
+    <h2>Beautifully made.<br>Joyfully worn.</h2>
+    <p>Every pair begins with a feeling: the joy of dressing up, the confidence of a little shimmer, and the magic of finding something unmistakably you.</p>
+    <button (click)="shop()">Discover our story</button>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <div><span>JUST IN</span><h2>New Arrivals</h2></div>
+    <button (click)="shop()">See all new arrivals →</button>
+  </div>
+  <div class="product-grid"><app-product-card *ngFor="let product of newArrivals" [product]="product"></app-product-card></div>
+</section>
+
+<section class="testimonials section">
+  <span>LOVE NOTES</span>
+  <h2>Sparkle stories from our community</h2>
+  <div class="testimonial-grid">
+    <blockquote><div>★★★★★</div><p>“The packaging was beautiful and the earrings look even prettier in person. My new everyday favourites!”</p><strong>Rhea M.</strong><small>Verified buyer</small></blockquote>
+    <blockquote><div>★★★★★</div><p>“Lightweight, elegant and so comfortable. The jhumkas completed my festive look perfectly.”</p><strong>Meera S.</strong><small>Verified buyer</small></blockquote>
+    <blockquote><div>★★★★★</div><p>“Little Spark has become my go-to for gifts. The details and finish feel genuinely premium.”</p><strong>Ananya P.</strong><small>Verified buyer</small></blockquote>
+  </div>
+</section>

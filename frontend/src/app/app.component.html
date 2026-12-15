@@ -1,0 +1,48 @@
+<div class="announcement">FREE SHIPPING ON ORDERS ABOVE ₹999 <span>•</span> EASY 7-DAY RETURNS</div>
+<header class="site-header">
+  <a class="logo" routerLink="/" aria-label="Little Spark home">
+    <img src="assets/little-spark-logo.jpeg" alt="Little Spark - Sparkle Everyday" />
+  </a>
+  <button class="menu-button" (click)="menuOpen = !menuOpen" aria-label="Toggle menu">☰</button>
+  <nav [class.open]="menuOpen">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Home</a>
+    <a routerLink="/shop" routerLinkActive="active">Shop</a>
+    <button (click)="shop('Pearl Earrings')">Collections</button>
+    <button (click)="shop()">New Arrivals</button>
+    <button (click)="shop()">Best Sellers</button>
+  </nav>
+  <form class="search" (ngSubmit)="search()">
+    <input [(ngModel)]="searchTerm" name="search" placeholder="Search for earrings..." />
+    <button aria-label="Search">⌕</button>
+  </form>
+  <div class="header-actions">
+    <a class="account" routerLink="/account" title="Login or Register">♙<span>Login / Register</span></a>
+    <a routerLink="/wishlist" title="Wishlist">♡<span *ngIf="wishlistCount">{{ wishlistCount }}</span></a>
+    <a routerLink="/cart" title="Shopping bag">🛍<span *ngIf="cartCount">{{ cartCount }}</span></a>
+  </div>
+</header>
+
+<main><router-outlet></router-outlet></main>
+
+<section class="newsletter">
+  <div><span>THE LITTLE SPARK LETTER</span><h2>A little sparkle in your inbox</h2><p>Early access, new launches and beautiful offers—delivered with love.</p></div>
+  <form (ngSubmit)="newsletterSubmitted = true">
+    <input type="email" required placeholder="Your email address" />
+    <button>Join the sparkle</button>
+  </form>
+  <p class="newsletter-success" *ngIf="newsletterSubmitted">Welcome to the Little Spark family!</p>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-brand">
+    <img src="assets/little-spark-logo.jpeg" alt="Little Spark" />
+    <p>Jewellery made for everyday joy, beautiful moments and everything in between.</p>
+    <div class="socials"><a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a><a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a><a href="https://pinterest.com" target="_blank" rel="noopener">Pinterest</a></div>
+  </div>
+  <div><h3>Shop</h3><a routerLink="/shop">All Earrings</a><a routerLink="/shop">New Arrivals</a><a routerLink="/shop">Bestsellers</a><a routerLink="/shop">Bridal Edit</a></div>
+  <div><h3>Help</h3><a routerLink="/cart">Shipping & Delivery</a><a routerLink="/cart">Returns & Exchange</a><a routerLink="/cart">Contact Us</a><a routerLink="/cart">FAQs</a></div>
+  <div><h3>Little Spark</h3><a routerLink="/">Our Story</a><a routerLink="/">Journal</a><a routerLink="/">Care Guide</a><a routerLink="/">Privacy Policy</a></div>
+  <p class="copyright">© 2026 Little Spark. Made with love and a little sparkle.</p>
+</footer>
+
+<div class="toast" *ngIf="notification">{{ notification }}</div>

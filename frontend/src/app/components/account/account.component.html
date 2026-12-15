@@ -1,0 +1,24 @@
+<section class="account-page">
+  <div class="account-art">
+    <img src="assets/little-spark-logo.jpeg" alt="Little Spark" />
+    <h1>A little sparkle,<br>just for you.</h1>
+    <p>Save favourites, track orders and make every shopping moment feel special.</p>
+  </div>
+  <div class="account-form">
+    <div class="tabs">
+      <button [class.active]="mode === 'login'" (click)="setMode('login')">Login</button>
+      <button [class.active]="mode === 'register'" (click)="setMode('register')">Register</button>
+    </div>
+    <h2>{{ mode === 'login' ? 'Welcome back' : 'Create your account' }}</h2>
+    <p>{{ mode === 'login' ? 'Sign in to continue your Little Spark journey.' : 'Join our sparkling community in a few seconds.' }}</p>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label *ngIf="mode === 'register'">Full name<input formControlName="name" placeholder="Your name" /></label>
+      <label>Email address<input formControlName="email" type="email" placeholder="you@example.com" /></label>
+      <label>Password<input formControlName="password" type="password" placeholder="Minimum 6 characters" /></label>
+      <p class="error" *ngIf="submitted && form.invalid">Please enter a valid email and password.</p>
+      <p class="error" *ngIf="submitted && mode === 'register' && !form.controls.name.value?.trim()">Please enter your name.</p>
+      <button type="submit">{{ mode === 'login' ? 'Login' : 'Create Account' }}</button>
+    </form>
+    <p class="success" *ngIf="message">{{ message }}</p>
+  </div>
+</section>

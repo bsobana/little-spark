@@ -1,0 +1,44 @@
+# Environment and credentials
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!**/.env.example
+**/secrets.*
+**/credentials.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Java / Maven
+backend/target/
+backend/.classpath
+backend/.project
+backend/.settings/
+backend/*.iml
+.mvn/timing.properties
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.cache/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/.eslintcache
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs and generated files
+*.log
+logs/
+coverage/
+.nyc_output/

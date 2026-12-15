@@ -1,0 +1,10 @@
+<section class="page-shell">
+  <div class="page-title"><span>YOUR FAVOURITES</span><h1>Wishlist</h1><p>All the pieces you loved, saved for later.</p></div>
+  <div class="product-grid" *ngIf="wishlist.products.length">
+    <app-product-card *ngFor="let product of wishlist.products" [product]="product"></app-product-card>
+  </div>
+  <div class="empty-state" *ngIf="!wishlist.products.length">
+    <div>♡</div><h2>Your wishlist is waiting</h2><p>Tap the heart on any product to save it here.</p>
+    <a routerLink="/shop">Discover earrings</a>
+  </div>
+</section>

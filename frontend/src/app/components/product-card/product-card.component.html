@@ -1,0 +1,21 @@
+<article class="product-card">
+  <div class="image-wrap" (click)="view()">
+    <span class="badge" *ngIf="product.badge">{{ product.badge }}</span>
+    <button class="wishlist" [class.active]="isWishlisted" (click)="toggleWishlist(); $event.stopPropagation()" aria-label="Toggle wishlist">
+      {{ isWishlisted ? '♥' : '♡' }}
+    </button>
+    <img [src]="product.imageUrl" [alt]="product.name" />
+    <button class="quick-view" (click)="view(); $event.stopPropagation()">Quick View</button>
+  </div>
+  <div class="details">
+    <p class="collection">{{ product.collection }}</p>
+    <h3 (click)="view()">{{ product.name }}</h3>
+    <div class="rating"><span>★★★★★</span> <small>{{ product.rating }} ({{ product.reviews }})</small></div>
+    <div class="price">
+      <strong>{{ product.discountPrice | currency:'INR':'₹':'1.0-0' }}</strong>
+      <del>{{ product.price | currency:'INR':'₹':'1.0-0' }}</del>
+      <em>{{ discount }}% off</em>
+    </div>
+    <button class="add" (click)="addToCart()">Add to Bag</button>
+  </div>
+</article>

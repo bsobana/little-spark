@@ -1,0 +1,38 @@
+<section class="page-shell cart-page">
+  <div class="page-title"><span>YOUR BAG</span><h1>Shopping Cart</h1></div>
+  <div class="cart-layout" *ngIf="cart.items.length">
+    <div class="cart-items">
+      <article *ngFor="let item of cart.items">
+        <a [routerLink]="['/products', item.product.id]"><img [src]="item.product.imageUrl" [alt]="item.product.name" /></a>
+        <div class="item-info">
+          <p>{{ item.product.collection }}</p>
+          <h2>{{ item.product.name }}</h2>
+          <small>{{ item.product.material }} · {{ item.product.color }}</small>
+          <div class="quantity">
+            <button (click)="cart.updateQuantity(item.product.id, item.quantity - 1)">−</button>
+            <strong>{{ item.quantity }}</strong>
+            <button (click)="cart.updateQuantity(item.product.id, item.quantity + 1)">+</button>
+          </div>
+          <button class="remove" (click)="cart.remove(item.product.id)">Remove</button>
+        </div>
+        <div class="item-price">
+          <strong>{{ item.product.discountPrice * item.quantity | currency:'INR':'₹':'1.0-0' }}</strong>
+          <del>{{ item.product.price * item.quantity | currency:'INR':'₹':'1.0-0' }}</del>
+        </div>
+      </article>
+    </div>
+    <aside class="summary">
+      <h2>Order Summary</h2>
+      <p><span>Subtotal</span><strong>{{ cart.getSubtotal() | currency:'INR':'₹':'1.0-0' }}</strong></p>
+      <p><span>Discount</span><strong class="saving">−{{ cart.getSavings() | currency:'INR':'₹':'1.0-0' }}</strong></p>
+      <p><span>Delivery</span><strong>{{ cart.getDelivery() ? (cart.getDelivery() | currency:'INR':'₹':'1.0-0') : 'FREE' }}</strong></p>
+      <div><span>Total</span><strong>{{ cart.getTotal() | currency:'INR':'₹':'1.0-0' }}</strong></div>
+      <a routerLink="/checkout">Proceed to Checkout</a>
+      <small>Secure checkout · Easy 7-day returns</small>
+    </aside>
+  </div>
+  <div class="empty-state" *ngIf="!cart.items.length">
+    <div>🛍</div><h2>Your bag is empty</h2><p>Add a little sparkle to your collection.</p>
+    <a routerLink="/shop">Start shopping</a>
+  </div>
+</section>

@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { CartService } from '../../services/cart.service';
 import { PaymentMethod } from '../../models/payment.model';
 import { PaymentService } from '../../services/payment.service';
+import { AddressService } from '../../services/address.service';
 
 @Component({
   selector: 'app-checkout',
@@ -11,7 +12,7 @@ import { PaymentService } from '../../services/payment.service';
   templateUrl: './checkout.component.html',
   styleUrls: ['./checkout.component.scss']
 })
-export class CheckoutComponent {
+export class CheckoutComponent implements OnInit {
   submitted = false;
   orderId = '';
   paymentMethod: PaymentMethod = 'RAZORPAY';
@@ -31,8 +32,26 @@ export class CheckoutComponent {
     public cart: CartService,
     private fb: FormBuilder,
     private router: Router,
-    private paymentService: PaymentService
+    private paymentService: PaymentService,
+    private addressService: AddressService
   ) {}
+
+  ngOnInit(): void {
+    this.addressService.getAddresses().subscribe({
+      next: (addresses) => {
+        const defaultAddress = addresses.find((address) => address.default) || addresses[0];
+        if (!defaultAddress) return;
+        this.form.patchValue({
+          fullName: defaultAddress.fullName,
+          phone: defaultAddress.phone,
+          address: defaultAddress.addressLineOne,
+          city: defaultAddress.city,
+          state: defaultAddress.state,
+          pincode: defaultAddress.pincode
+        });
+      }
+    });
+  }
 
   placeOrder(): void {
     this.submitted = true;

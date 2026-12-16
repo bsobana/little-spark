@@ -103,10 +103,27 @@ Live payments remain disabled. Do not change `razorpay.mode=test` or configure `
 - Razorpay Test Mode checkout and verified payment status
 - Cash on Delivery
 - Login/register experience
+- BCrypt-backed customer accounts
+- JWT authentication and logout revocation
+- Email verification and password reset
+- Customer-owned order access
+- ADMIN-only product and order administration
 
 ## Architecture
 
-Angular submits checkout items and customer details to Spring Boot. The backend reloads product prices and stock from H2, creates the order, creates a Razorpay order when online payment is selected, verifies payment signatures, and exposes status APIs. The frontend never receives or stores the Razorpay secret.
+Angular submits checkout items and customer details to Spring Boot. The backend reloads product prices and stock from PostgreSQL in production, creates the order, creates a Razorpay order when online payment is selected, verifies payment signatures, and exposes status APIs. Tests use isolated H2 databases. The frontend never receives or stores the Razorpay secret.
+
+## PostgreSQL configuration
+
+Set database credentials through environment variables:
+
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:5432/little_spark"
+$env:DB_USERNAME = "postgres"
+$env:DB_PASSWORD = "your_private_database_password"
+```
+
+Flyway automatically applies migrations from `backend/src/main/resources/db/migration`. Flyway is disabled only for isolated test profiles.
 
 ## Verify
 

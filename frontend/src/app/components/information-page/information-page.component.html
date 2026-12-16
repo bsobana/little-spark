@@ -1,0 +1,30 @@
+<section class="information-page">
+  <div class="information-hero">
+    <span>{{ content.eyebrow }}</span>
+    <h1>{{ content.title }}</h1>
+    <p>{{ content.intro }}</p>
+  </div>
+  <article class="information-content">
+    <p *ngFor="let paragraph of content.paragraphs">{{ paragraph }}</p>
+    <ul *ngIf="content.bullets">
+      <li *ngFor="let bullet of content.bullets">{{ bullet }}</li>
+    </ul>
+    <div class="details" *ngIf="content.details">
+      <div *ngFor="let detail of content.details">
+        <strong>{{ detail.label }}</strong>
+        <span>{{ detail.value }}</span>
+      </div>
+    </div>
+    <div class="faq-list" *ngIf="content.faqs">
+      <section *ngFor="let faq of content.faqs">
+        <h2>{{ faq.question }}</h2>
+        <p>{{ faq.answer }}</p>
+      </section>
+    </div>
+    <div class="closing" *ngIf="content.closing">
+      <span>✦</span>
+      <p>{{ content.closing }}</p>
+    </div>
+    <a routerLink="/shop">Explore Little Spark Earrings</a>
+  </article>
+</section>

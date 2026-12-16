@@ -13,6 +13,12 @@ import { WishlistComponent } from './components/wishlist/wishlist.component';
 import { CartComponent } from './components/cart/cart.component';
 import { CheckoutComponent } from './components/checkout/checkout.component';
 import { AccountComponent } from './components/account/account.component';
+import { InformationPageComponent } from './components/information-page/information-page.component';
+import { VerifyEmailComponent } from './components/verify-email/verify-email.component';
+import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { AuthInterceptor } from './interceptors/auth.interceptor';
+import { AuthGuard } from './guards/auth.guard';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -21,8 +27,18 @@ const routes: Routes = [
   { path: 'products/:id', component: ProductDetailComponent },
   { path: 'wishlist', component: WishlistComponent },
   { path: 'cart', component: CartComponent },
-  { path: 'checkout', component: CheckoutComponent },
+  { path: 'checkout', component: CheckoutComponent, canActivate: [AuthGuard] },
   { path: 'account', component: AccountComponent },
+  { path: 'our-story', component: InformationPageComponent },
+  { path: 'journal', component: InformationPageComponent },
+  { path: 'care-guide', component: InformationPageComponent },
+  { path: 'privacy-policy', component: InformationPageComponent },
+  { path: 'shipping-delivery', component: InformationPageComponent },
+  { path: 'returns-exchange', component: InformationPageComponent },
+  { path: 'contact-us', component: InformationPageComponent },
+  { path: 'faqs', component: InformationPageComponent },
+  { path: 'verify-email', component: VerifyEmailComponent },
+  { path: 'reset-password', component: ResetPasswordComponent },
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 
@@ -36,7 +52,10 @@ const routes: Routes = [
     WishlistComponent,
     CartComponent,
     CheckoutComponent,
-    AccountComponent
+    AccountComponent,
+    InformationPageComponent,
+    VerifyEmailComponent,
+    ResetPasswordComponent
   ],
   imports: [
     BrowserModule,
@@ -46,7 +65,9 @@ const routes: Routes = [
     ReactiveFormsModule,
     RouterModule.forRoot(routes)
   ],
-  providers: [],
+  providers: [
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

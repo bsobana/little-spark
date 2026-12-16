@@ -1,4 +1,4 @@
-<div class="announcement">FREE SHIPPING ON ORDERS ABOVE ₹999 <span>•</span> EASY 7-DAY RETURNS</div>
+<div class="announcement">FREE SHIPPING ON ORDERS ABOVE ₹499 <span>•</span> EASY 7-DAY RETURNS</div>
 <header class="site-header">
   <a class="logo" routerLink="/" aria-label="Little Spark home">
     <img src="assets/little-spark-logo.jpeg" alt="Little Spark - Sparkle Everyday" />
@@ -16,7 +16,8 @@
     <button aria-label="Search">⌕</button>
   </form>
   <div class="header-actions">
-    <a class="account" routerLink="/account" title="Login or Register">♙<span>Login / Register</span></a>
+    <a *ngIf="!authenticatedUser" class="account" routerLink="/account" title="Login or Register">♙<span>Login / Register</span></a>
+    <button *ngIf="authenticatedUser" class="account" title="Logout" (click)="logout()">♙<span>{{ authenticatedUser.name }} · Logout</span></button>
     <a routerLink="/wishlist" title="Wishlist">♡<span *ngIf="wishlistCount">{{ wishlistCount }}</span></a>
     <a routerLink="/cart" title="Shopping bag">🛍<span *ngIf="cartCount">{{ cartCount }}</span></a>
   </div>
@@ -40,8 +41,8 @@
     <div class="socials"><a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a><a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a><a href="https://pinterest.com" target="_blank" rel="noopener">Pinterest</a></div>
   </div>
   <div><h3>Shop</h3><a routerLink="/shop">All Earrings</a><a routerLink="/shop">New Arrivals</a><a routerLink="/shop">Bestsellers</a><a routerLink="/shop">Bridal Edit</a></div>
-  <div><h3>Help</h3><a routerLink="/cart">Shipping & Delivery</a><a routerLink="/cart">Returns & Exchange</a><a routerLink="/cart">Contact Us</a><a routerLink="/cart">FAQs</a></div>
-  <div><h3>Little Spark</h3><a routerLink="/">Our Story</a><a routerLink="/">Journal</a><a routerLink="/">Care Guide</a><a routerLink="/">Privacy Policy</a></div>
+  <div><h3>Help</h3><a routerLink="/shipping-delivery">Shipping & Delivery</a><a routerLink="/returns-exchange">Returns & Exchange</a><a routerLink="/contact-us">Contact Us</a><a routerLink="/faqs">FAQs</a></div>
+  <div><h3>Little Spark</h3><a routerLink="/our-story">Our Story</a><a routerLink="/journal">Journal</a><a routerLink="/care-guide">Care Guide</a><a routerLink="/privacy-policy">Privacy Policy</a></div>
   <p class="copyright">© 2026 Little Spark. Made with love and a little sparkle.</p>
 </footer>
 

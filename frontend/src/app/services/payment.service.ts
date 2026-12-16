@@ -21,4 +21,8 @@ export class PaymentService {
   getOrder(orderNumber: string): Observable<CheckoutResponse> {
     return this.http.get<CheckoutResponse>(`${this.apiUrl}/orders/${orderNumber}`);
   }
+
+  getMyOrders(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/orders/my`);
+  }
 }

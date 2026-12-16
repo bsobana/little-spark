@@ -9,6 +9,8 @@ import com.earringboutique.model.OrderItem;
 import com.earringboutique.model.OrderStatus;
 import com.earringboutique.model.PaymentMethod;
 import com.earringboutique.model.Product;
+import com.earringboutique.model.CustomerUser;
+import com.earringboutique.dto.AddressRequest;
 import com.earringboutique.repository.CustomerOrderRepository;
 import com.earringboutique.repository.ProductRepository;
 import com.razorpay.Order;
@@ -33,6 +35,7 @@ public class OrderService {
     private final String keyId;
     private final String keySecret;
     private final String mode;
+    private final CustomerAddressService addressService;
 
     public OrderService(
             CustomerOrderRepository orderRepository,
@@ -40,23 +43,50 @@ public class OrderService {
             PaymentSignatureService signatureService,
             @Value("${razorpay.key-id:}") String keyId,
             @Value("${razorpay.key-secret:}") String keySecret,
-            @Value("${razorpay.mode:test}") String mode) {
+            @Value("${razorpay.mode:test}") String mode,
+            CustomerAddressService addressService) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.signatureService = signatureService;
         this.keyId = keyId;
         this.keySecret = keySecret;
         this.mode = mode;
+        this.addressService = addressService;
     }
 
     @Transactional
     public CheckoutResponse createOrder(CheckoutRequest request) {
+        return createOrder(request, null);
+    }
+
+    @Transactional
+    public CheckoutResponse createOrder(CheckoutRequest request, CustomerUser customer) {
         validateCheckout(request);
         CustomerOrder order = buildOrder(request);
+        order.setCustomer(customer);
+        if (customer != null) {
+            com.earringboutique.model.CustomerAddress shippingAddress =
+                    addressService.findDefault(customer);
+            if (shippingAddress == null) {
+                AddressRequest addressRequest = new AddressRequest();
+                addressRequest.setFullName(request.getFullName());
+                addressRequest.setPhone(request.getPhone());
+                addressRequest.setAddressLineOne(request.getAddress());
+                addressRequest.setCity(request.getCity());
+                addressRequest.setState(request.getState());
+                addressRequest.setPincode(request.getPincode());
+                addressRequest.setIsDefault(true);
+                com.earringboutique.dto.AddressResponse response =
+                        addressService.createAddress(customer, addressRequest);
+                shippingAddress = addressService.findAddressById(customer, response.getId());
+            }
+            order.setShippingAddress(shippingAddress);
+        }
         orderRepository.save(order);
 
         if (request.getPaymentMethod() == PaymentMethod.COD) {
             order.setStatus(OrderStatus.CONFIRMED);
+            decrementStock(order);
             return toResponse(order);
         }
 
@@ -80,6 +110,11 @@ public class OrderService {
 
     @Transactional
     public CheckoutResponse verifyPayment(PaymentVerificationRequest request) {
+        return verifyPayment(request, null);
+    }
+
+    @Transactional
+    public CheckoutResponse verifyPayment(PaymentVerificationRequest request, CustomerUser customer) {
         if (request.getOrderNumber() == null || request.getRazorpayOrderId() == null ||
                 request.getRazorpayPaymentId() == null || request.getRazorpaySignature() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Payment verification details are required.");
@@ -87,6 +122,14 @@ public class OrderService {
 
         CustomerOrder order = orderRepository.findByOrderNumber(request.getOrderNumber())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found."));
+        if (customer != null && (order.getCustomer() == null ||
+                !order.getCustomer().getId().equals(customer.getId())) &&
+                customer.getRole().name().equals("CUSTOMER")) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot verify this order.");
+        }
+        if (order.getStatus() == OrderStatus.PAID) {
+            return toResponse(order);
+        }
         if (order.getPaymentMethod() != PaymentMethod.RAZORPAY ||
                 !request.getRazorpayOrderId().equals(order.getRazorpayOrderId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Payment does not match this order.");
@@ -111,6 +154,7 @@ public class OrderService {
             order.setRazorpayPaymentId(request.getRazorpayPaymentId());
             order.setRazorpaySignature(request.getRazorpaySignature());
             order.setStatus(OrderStatus.PAID);
+            decrementStock(order);
             return toResponse(order);
         } catch (RazorpayException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
@@ -122,9 +166,13 @@ public class OrderService {
     public void handleWebhook(String event, String paymentId, String razorpayOrderId, String paymentStatus) {
         CustomerOrder order = orderRepository.findByRazorpayOrderId(razorpayOrderId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Razorpay order not found."));
+        if (order.getStatus() == OrderStatus.PAID) {
+            return;
+        }
         if ("payment.captured".equals(event) || "order.paid".equals(event)) {
             order.setRazorpayPaymentId(paymentId);
             order.setStatus(OrderStatus.PAID);
+            decrementStock(order);
         } else if ("payment.failed".equals(event) || "failed".equals(paymentStatus)) {
             order.setRazorpayPaymentId(paymentId);
             order.setStatus(OrderStatus.PAYMENT_FAILED);
@@ -132,9 +180,46 @@ public class OrderService {
     }
 
     public CheckoutResponse getOrder(String orderNumber) {
+        return getOrder(orderNumber, null);
+    }
+
+    public CheckoutResponse getOrder(String orderNumber, CustomerUser customer) {
         CustomerOrder order = orderRepository.findByOrderNumber(orderNumber)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found."));
+        if (customer != null && customer.getRole() != com.earringboutique.model.Role.ADMIN &&
+                (order.getCustomer() == null ||
+                        !order.getCustomer().getId().equals(customer.getId()))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot access this order.");
+        }
         return toResponse(order);
+    }
+
+    public java.util.List<CheckoutResponse> getAllOrders() {
+        return orderRepository.findAll().stream()
+                .map(this::toResponse)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    public java.util.List<com.earringboutique.dto.OrderHistoryResponse> getCustomerOrders(
+            CustomerUser customer) {
+        return orderRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId()).stream()
+                .map(com.earringboutique.dto.OrderHistoryResponse::new)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    private void decrementStock(CustomerOrder order) {
+        for (OrderItem item : order.getItems()) {
+            Product product = productRepository.findById(item.getProductId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                            "An ordered product no longer exists."));
+            int remaining = product.getQuantity() - item.getQuantity();
+            if (remaining < 0) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Insufficient stock for " + item.getProductName());
+            }
+            product.setQuantity(remaining);
+            productRepository.save(product);
+        }
     }
 
     public String getPublicKeyId() {
@@ -174,7 +259,7 @@ public class OrderService {
             item.setUnitPricePaise(unitPricePaise);
             order.addItem(item);
         }
-        long deliveryPaise = subtotalPaise >= 99900 || subtotalPaise == 0 ? 0 : 9900;
+        long deliveryPaise = subtotalPaise >= 49900 || subtotalPaise == 0 ? 0 : 9900;
         order.setSubtotalPaise(subtotalPaise);
         order.setDeliveryPaise(deliveryPaise);
         order.setAmountPaise(subtotalPaise + deliveryPaise);

@@ -57,7 +57,7 @@ export class CartService {
   }
 
   getDelivery(): number {
-    return this.getSubtotal() >= 999 || this.items.length === 0 ? 0 : 99;
+    return this.getSubtotal() >= 499 || this.items.length === 0 ? 0 : 99;
   }
 
   getTotal(): number {

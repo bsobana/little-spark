@@ -18,7 +18,17 @@
       <p class="error" *ngIf="submitted && form.invalid">Please enter a valid email and password.</p>
       <p class="error" *ngIf="submitted && mode === 'register' && !form.controls.name.value?.trim()">Please enter your name.</p>
       <button type="submit">{{ mode === 'login' ? 'Login' : 'Create Account' }}</button>
+      <button class="forgot" type="button" *ngIf="mode === 'login'" (click)="forgotPassword()">Forgot password?</button>
     </form>
     <p class="success" *ngIf="message">{{ message }}</p>
+    <p class="success" *ngIf="resetMessage">{{ resetMessage }}</p>
+  </div>
+  <div class="order-history" *ngIf="orders.length">
+    <h2>Order History</h2>
+    <article *ngFor="let order of authenticatedOrders">
+      <strong>{{ order.orderNumber }}</strong>
+      <span>{{ order.status }}</span>
+      <p>{{ order.deliveryAddress }}</p>
+    </article>
   </div>
 </section>

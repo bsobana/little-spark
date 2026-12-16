@@ -10,6 +10,8 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.OneToMany;
+import javax.persistence.ManyToOne;
+import javax.persistence.JoinColumn;
 import javax.persistence.Table;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -54,6 +56,14 @@ public class CustomerOrder {
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<OrderItem> items = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "customer_id")
+    private CustomerUser customer;
+
+    @ManyToOne
+    @JoinColumn(name = "shipping_address_id")
+    private CustomerAddress shippingAddress;
 
     public void addItem(OrderItem item) {
         item.setOrder(this);
@@ -207,5 +217,21 @@ public class CustomerOrder {
 
     public List<OrderItem> getItems() {
         return items;
+    }
+
+    public CustomerUser getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(CustomerUser customer) {
+        this.customer = customer;
+    }
+
+    public CustomerAddress getShippingAddress() {
+        return shippingAddress;
+    }
+
+    public void setShippingAddress(CustomerAddress shippingAddress) {
+        this.shippingAddress = shippingAddress;
     }
 }

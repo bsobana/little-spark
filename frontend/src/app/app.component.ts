@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { CartService } from './services/cart.service';
 import { WishlistService } from './services/wishlist.service';
 import { NotificationService } from './services/notification.service';
+import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -23,13 +24,33 @@ export class AppComponent implements OnInit {
     private cartService: CartService,
     private wishlistService: WishlistService,
     private notifications: NotificationService,
-    private router: Router
+    private router: Router,
+    private auth: AuthService
   ) {}
 
   ngOnInit(): void {
     this.cartService.items$.subscribe(() => this.cartCount = this.cartService.getCount());
     this.wishlistService.products$.subscribe(() => this.wishlistCount = this.wishlistService.products.length);
     this.notifications.message$.subscribe((message) => this.notification = message);
+    if (this.auth.isAuthenticated()) {
+      this.auth.loadMe().subscribe({
+        error: () => this.auth.clearSession()
+      });
+    }
+  }
+
+  get authenticatedUser() {
+    return this.auth.user;
+  }
+
+  logout(): void {
+    this.auth.logout().subscribe({
+      next: () => this.router.navigate(['/']),
+      error: () => {
+        this.auth.clearSession();
+        this.router.navigate(['/']);
+      }
+    });
   }
 
   search(): void {
